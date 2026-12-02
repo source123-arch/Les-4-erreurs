@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trouvez les 4 erreurs du permis</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: une seule page sans défilement (iframe Genially 16:9) : permis à gauche, panneau de jeu à droite. Tailles en vh pour tenir dans la hauteur. Thème clair unique, charte Fives. */
+:root{
+  color-scheme:light;
+  --bg:#EEEAEC; --paper:#FFFFFF; --line:#DCD2D8; --fg:#231A21; --muted:#5E555B;
+  --purple:#AF007C; --pink-bg:#F7E1EF; --sel:#FBF1D8; --orange:#E7B042;
+  --ok:#4F7A17; --ok-bg:#EAF3DA; --bad:#B8213A; --bad-bg:#FBE3E6;
+  --font:"Segoe UI",Arial,Helvetica,sans-serif; --mono:ui-monospace,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:clamp(11px,1.85vh,16px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:1.6vh;
+  display:flex;flex-direction:column;gap:1.2vh;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+h1,h2,p{margin:0}
+.title{display:flex;align-items:baseline;gap:1em;flex-wrap:wrap}
+.title h1{font-size:2em;font-weight:900;color:var(--purple);letter-spacing:-.01em}
+.title p{color:var(--muted)}
+.wrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:1.4em}
+
+.permit{background:var(--paper);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;min-height:0;box-shadow:0 2px 0 var(--line)}
+.ph{display:flex;justify-content:space-between;gap:1em;background:var(--purple);color:#fff;padding:.75em 1.2em;font-weight:900;letter-spacing:.03em;border-radius:6px 6px 0 0}
+.ph span:last-child{font-family:var(--mono);font-weight:700}
+.rows{flex:1;display:grid;grid-auto-rows:1fr;min-height:0}
+.row{display:grid;grid-template-columns:12em minmax(0,1fr) 1.6em;gap:1em;align-items:center;text-align:left;width:100%;background:transparent;border:0;border-bottom:1px dashed var(--line);padding:0 1.2em;min-height:0}
+.row:last-child{border-bottom:0}
+.row:hover:not(:disabled){background:#F6F1F4}
+.row .k{font-size:.78em;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--purple)}
+.row .v{font-family:var(--mono);font-size:.9em;line-height:1.3}
+.row .m{width:1.4em;height:1.4em;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:.85em}
+.row[aria-pressed="true"]{background:var(--sel);box-shadow:inset .3em 0 0 var(--orange)}
+.row[aria-pressed="true"] .m{border-color:var(--orange);background:var(--orange);color:#fff}
+.row[aria-pressed="true"] .m::after{content:"!"}
+.row.good{background:var(--ok-bg);box-shadow:inset .3em 0 0 var(--ok)}
+.row.good .m{background:var(--ok);border-color:var(--ok);color:#fff}
+.row.good .m::after{content:"✓"}
+.row.miss{background:var(--bad-bg);box-shadow:inset .3em 0 0 var(--bad)}
+.row.miss .m{background:var(--bad);border-color:var(--bad);color:#fff}
+.row.miss .m::after{content:"!"}
+.row.wrong{opacity:.55;text-decoration:line-through}
+.row.wrong .m::after{content:"✗"}
+.row:disabled{cursor:default}
+
+.side{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:1.2em 1.3em;display:flex;flex-direction:column;gap:.9em;min-height:0;overflow:auto}
+.side h2{font-size:1.35em}
+.side p{color:var(--muted);line-height:1.45}
+.count{font-weight:900;font-size:1.15em}
+.count b{color:var(--purple);font-family:var(--mono);font-size:1.3em}
+.btns{display:flex;gap:.6em;flex-wrap:wrap}
+.btn{background:var(--purple);color:#fff;border:0;border-radius:6px;padding:.75em 1.3em;font-weight:800}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.gh{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.score{font-family:var(--mono);font-weight:900;font-size:2.6em;color:var(--purple);line-height:1}
+.corr{display:grid;gap:.6em}
+.corr div{background:#F6F1F4;border-radius:6px;padding:.55em .7em;font-size:.92em;line-height:1.4;border-left:.25em solid var(--ok)}
+.corr div.ko{border-left-color:var(--bad)}
+.corr b{display:block;font-size:.95em}
+
+@media (max-width:760px){
+  body{overflow:auto;height:auto;font-size:14px}
+  .wrap{grid-template-columns:1fr}
+  .rows{grid-auto-rows:auto}
+  .row{grid-template-columns:1fr 1.6em;grid-template-areas:"k m" "v m";padding:.6em 1em;gap:.2em .8em}
+  .row .k{grid-area:k}.row .v{grid-area:v}.row .m{grid-area:m}
+}
+</style>
+</head>
+<body>
+
+<div class="title"><h1>Trouvez les 4 erreurs du permis</h1><p>Ce permis vous est remis ce matin. Cliquez sur les 4 lignes qui vous empêchent d'entrer.</p></div>
+<div class="wrap">
+  <section class="permit" aria-label="Permis de pénétrer">
+    <div class="ph"><span>PERMIS DE PÉNÉTRER EN ESPACE CONFINÉ</span><span>N° EC-2026-114</span></div>
+    <div class="rows" id="rows"></div>
+  </section>
+  <aside class="side" id="side"></aside>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const R=[
+ ['Lieu','Cuve T12, atelier traitement de surface, trou d\'homme Ø 600 mm',false,''],
+ ['Date et validité','Aujourd\'hui, de 8 h à 12 h',false,''],
+ ['Intervenants entrants','M. Dupont, Mme Leroy (formés, aptes)',false,''],
+ ['Surveillant extérieur','M. Dupont',true,'Le surveillant ne peut pas être un intervenant entrant : il doit rester dehors en permanence.'],
+ ['Consignation','Agitateur consigné, cadenas personnels posés, vannes d\'alimentation fermées et condamnées',false,''],
+ ['Mesure d\'atmosphère','Réalisée hier à 16 h : O₂ 20,9 % · H₂S 0 · CO 0 · LIE 0',true,'Une mesure de la veille ne vaut rien. On mesure juste avant d\'entrer, à plusieurs niveaux, puis en continu.'],
+ ['Ventilation','Non prévue, la mesure était correcte',true,'La ventilation est maintenue pendant toute l\'intervention : le travail lui-même peut libérer des gaz.'],
+ ['Moyens de secours','Trépied et treuil, harnais reliés',false,''],
+ ['Détecteur','Un détecteur 4 gaz par intervenant, testé ce matin',false,''],
+ ['Alerte','Numéro des secours : à chercher sur place si besoin',true,'Les numéros d\'alerte et le plan de secours doivent être connus et écrits avant l\'entrée.'],
+ ['Signature','Responsable de l\'intervention : signé',false,'']
+];
+const rows=$('#rows'),side=$('#side');let checked=false;
+function sel(){return [...rows.querySelectorAll('[aria-pressed="true"]')].length}
+function drawSide(){
+  const n=sel();
+  if(!checked){
+    side.innerHTML=`<h2>Votre analyse</h2><p>Un permis n'est pas une formalité : chaque ligne correspond à une barrière entre l'intervenant et l'accident.</p>
+    <p class="count"><b>${n}</b> / 4 lignes sélectionnées</p>
+    <div class="btns"><button class="btn" id="val" ${n===4?'':'disabled'}>Valider</button><button class="btn gh" id="rst">Recommencer</button></div>
+    <p>Sélectionnez exactement 4 lignes. Vous pouvez changer d'avis avant de valider.</p>`;
+    $('#val').onclick=validate;$('#rst').onclick=build;
+  }
+}
+function build(){
+  checked=false;rows.innerHTML='';
+  R.forEach((r,i)=>{const b=document.createElement('button');b.className='row';b.setAttribute('aria-pressed','false');b.dataset.i=i;
+    b.innerHTML=`<span class="k">${r[0]}</span><span class="v">${r[1]}</span><span class="m" aria-hidden="true"></span>`;
+    b.onclick=()=>{if(checked)return;const on=b.getAttribute('aria-pressed')!=='true';if(on&&sel()>=4)return;b.setAttribute('aria-pressed',String(on));drawSide()};
+    rows.appendChild(b)});
+  drawSide();
+}
+function validate(){
+  checked=true;let n=0;
+  rows.querySelectorAll('.row').forEach(b=>{const r=R[+b.dataset.i],s=b.getAttribute('aria-pressed')==='true';b.disabled=true;
+    if(s&&r[2]){b.className='row good';n++}else if(r[2]){b.className='row miss'}else if(s){b.className='row wrong'}b.removeAttribute('aria-pressed')});
+  side.innerHTML=`<h2>Correction</h2><div class="score">${n} / 4</div>
+  <p>${n===4?'Bravo : avec un seul de ces défauts, le permis ne doit pas être signé.':'Les lignes en rouge sont les erreurs non trouvées.'}</p>
+  <div class="corr">${R.map((r,i)=>r[2]?`<div class="${rows.children[i].classList.contains('good')?'':'ko'}"><b>${r[0]}</b>${r[3]}</div>`:'').join('')}</div>
+  <div class="btns"><button class="btn gh" id="rst">Rejouer</button></div>`;
+  $('#rst').onclick=build;
+}
+build();
+})();
+</script>
+</body>
+</html>
